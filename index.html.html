@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heit Miniaturas — Catálogo</title>
+<meta name="description" content="Catálogo de miniaturas Mini GT e Kaido House — reserve a sua e combine a retirada direto pelo WhatsApp.">
+<meta name="theme-color" content="#121317">
+<meta property="og:title" content="Heit Miniaturas — Catálogo">
+<meta property="og:description" content="Veja as miniaturas disponíveis e reserve a sua — Mini GT & Kaido House.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='16' fill='%23121317'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23f2b807'%3E🚗%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Barlow+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg: #121317;
+    --panel: #1b1d23;
+    --panel-2: #22242c;
+    --line: #33353f;
+    --amber: #f2b807;
+    --amber-dim: #8a6b0f;
+    --red: #e6503a;
+    --green: #4caf6a;
+    --text: #eae8e2;
+    --text-dim: #8b8d97;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Barlow Condensed', sans-serif; background: var(--bg);
+    color:var(--text); padding:16px;
+  }
+  .wrap{ max-width:1100px; margin:0 auto; }
+  header{
+    display:flex; align-items:center; gap:14px; padding-bottom:16px;
+    border-bottom:2px solid var(--line); margin-bottom:18px;
+  }
+  .plate{
+    border:2px solid var(--amber); border-radius:4px; padding:4px 10px;
+    font-family:'Rajdhani',sans-serif; font-weight:700; font-size:20px;
+    letter-spacing:2px; color:var(--amber);
+  }
+  header h1{ margin:0; font-family:'Rajdhani',sans-serif; font-size:24px; }
+  header p{ margin:2px 0 0; color:var(--text-dim); font-size:14px; }
+  .search-wrap{
+    display:flex; align-items:center; gap:8px; background:var(--panel);
+    border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:18px;
+  }
+  .search-wrap input{
+    flex:1; background:transparent; border:none; outline:none; color:var(--text); font-size:15px;
+  }
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:14px; }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .card .img-wrap{ aspect-ratio:4/3; background:var(--panel-2); position:relative; overflow:hidden; }
+  .card .img-wrap img{ width:100%; height:100%; object-fit:cover; }
+  .card .img-wrap .sem-foto{
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    color:var(--text-dim); font-size:13px;
+  }
+  .tag-status{
+    position:absolute; top:8px; left:8px; font-size:11px; padding:3px 8px; border-radius:10px;
+    text-transform:uppercase; letter-spacing:0.5px; font-weight:600;
+  }
+  .tag-status.chegou{ background:rgba(76,175,106,0.85); color:#0d1a10; }
+  .tag-status.caminho{ background:rgba(242,184,7,0.85); color:#1a1300; }
+  .tag-status.esgotado{ background:rgba(230,80,58,0.85); color:#fff; }
+  .card .body{ padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card h3{ margin:0; font-size:19px; font-weight:600; line-height:1.15; }
+  .card .meta{ font-size:13px; color:var(--text-dim); display:flex; justify-content:space-between; }
+  .card .valor{ font-family:'Rajdhani',sans-serif; font-size:22px; font-weight:700; color:var(--amber); }
+  .card .disponivel{ font-size:13px; color:var(--text-dim); }
+  .card .disponivel.pouco{ color:var(--red); font-weight:600; }
+  .reserva-box{ display:flex; flex-direction:column; gap:6px; margin-top:auto; }
+  .reserva-box input{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    border-radius:6px; padding:8px 10px; font-size:14px; width:100%;
+  }
+  #loginBox input{
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    border-radius:6px; padding:9px 10px; font-size:15px; width:100%; margin-top:4px;
+  }
+  .reserva-box .hint{ font-size:12px; color:var(--text-dim); margin-top:-2px; }
+  .reserva-box .hint.ok{ color:var(--green); }
+  .reserva-box .linha-dupla{ display:flex; gap:6px; }
+  .reserva-box .linha-dupla input:last-child{ width:70px; flex:none; }
+  .btn{
+    background:var(--amber); color:#1a1300; border:none; border-radius:6px;
+    padding:10px 12px; font-weight:700; font-size:14px; cursor:pointer; font-family:'Barlow Condensed',sans-serif;
+  }
+  .btn:disabled{ background:var(--line); color:var(--text-dim); cursor:not-allowed; }
+  .btn.secondary{ background:transparent; border:1px solid var(--line); color:var(--text); }
+  .confirmado-box{
+    background:rgba(76,175,106,0.12); border:1px solid var(--green); border-radius:8px;
+    padding:10px; text-align:center; font-size:13.5px;
+  }
+  .confirmado-box b{ color:var(--green); }
+  .whats-link{ color:var(--green); text-decoration:none; font-weight:600; }
+  .rodape-whats{
+    text-align:center; margin-top:26px; padding:16px; background:var(--panel);
+    border:1px solid var(--line); border-radius:10px; font-size:14px; color:var(--text-dim);
+  }
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:12px 18px; border-radius:8px; opacity:0; pointer-events:none;
+    transition:opacity .2s ease, transform .2s ease; z-index:999; max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .vazio{ text-align:center; color:var(--text-dim); padding:40px 10px; }
+  .card .img-wrap img{ cursor:zoom-in; }
+  .lightbox{
+    position:fixed; inset:0; background:rgba(5,5,7,0.95); display:none;
+    align-items:center; justify-content:center; z-index:2000;
+  }
+  .lightbox.show{ display:flex; }
+  .lightbox-close{
+    position:absolute; top:14px; right:14px; background:var(--panel); border:1px solid var(--line);
+    color:var(--text); width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; z-index:2001;
+  }
+  .lightbox-hint{
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    color:var(--text-dim); font-size:12.5px; background:rgba(0,0,0,0.5); padding:6px 14px; border-radius:20px;
+  }
+  .lightbox-wrap{
+    width:100%; height:100%; overflow:auto; display:flex; align-items:center; justify-content:center;
+    -webkit-overflow-scrolling:touch;
+  }
+  .lightbox-wrap img{
+    max-width:100%; max-height:100%; object-fit:contain; cursor:zoom-in;
+    touch-action:pinch-zoom;
+  }
+  .lightbox-wrap img.zoomed{
+    max-width:none; max-height:none; width:auto; height:auto; transform:scale(2.2); cursor:zoom-out;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="plate">HEIT</div>
+    <div>
+      <h1>Catálogo de Miniaturas</h1>
+      <p>Escolha, reserve e combine a retirada — Mini GT &amp; Kaido House</p>
+    </div>
+    <button class="btn secondary" id="btnAbrirMinhaGaragem" style="margin-left:auto;">🔑 Minha garagem</button>
+  </header>
+
+  <div id="viewCatalogo">
+    <div class="search-wrap">
+      <input type="text" id="busca" placeholder="Buscar por nome ou número...">
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; margin:-8px 0 18px; font-size:14px; color:var(--text-dim); cursor:pointer;">
+      <input type="checkbox" id="filtroDisponivel" style="width:auto;">
+      Mostrar só o que tem disponível
+    </label>
+
+    <div class="grid" id="grid">
+      <div class="vazio">Carregando catálogo...</div>
+    </div>
+
+    <div class="rodape-whats">
+      Já reservou e quer desistir ou mudar algo? Fala direto comigo:
+      <a class="whats-link" id="linkWhatsRodape" href="#" target="_blank">📲 Chamar no WhatsApp</a>
+    </div>
+  </div>
+
+  <div id="viewMinhaGaragem" style="display:none;">
+    <div class="card" id="loginBox" style="background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px; max-width:340px; margin:0 auto;">
+      <h3 style="margin-top:0; text-align:center;">🔑 Minha garagem</h3>
+      <p style="color:var(--text-dim); font-size:13.5px; text-align:center; margin-top:-6px;">Entre com o WhatsApp e o PIN que você criou na sua primeira reserva.</p>
+      <label style="font-size:13px; color:var(--text-dim);">WhatsApp</label>
+      <input type="tel" id="loginTelefone" placeholder="Ex: 11 91234-5678 (com DDD)">
+      <label style="font-size:13px; color:var(--text-dim); margin-top:8px; display:block;">PIN (4 dígitos)</label>
+      <input type="password" id="loginPin" maxlength="4" inputmode="numeric" placeholder="••••">
+      <button class="btn" id="btnEntrarMinhaGaragem" style="width:100%; margin-top:12px;">Entrar</button>
+      <p id="loginErro" style="display:none; color:var(--red); font-size:13px; text-align:center; margin-top:10px;">WhatsApp ou PIN incorretos.</p>
+      <p style="color:var(--text-dim); font-size:12px; text-align:center; margin-top:12px;">Ainda não tem PIN? Faça uma reserva no catálogo e crie um por lá. Esqueceu o PIN? Me chama no WhatsApp que eu reseto.</p>
+      <button class="btn secondary" id="btnVoltarCatalogoLogin" style="width:100%; margin-top:8px;">← Voltar ao catálogo</button>
+    </div>
+
+    <div id="minhaGaragemConteudo" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="margin:0; font-family:'Rajdhani',sans-serif;" id="mgNomeCliente">Minha garagem</h2>
+        <div style="display:flex; gap:8px;">
+          <button class="btn secondary" id="btnVoltarCatalogoLogado">← Catálogo</button>
+          <button class="btn secondary" id="btnSairMinhaGaragem">Sair</button>
+        </div>
+      </div>
+      <div id="mgLista"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">✕</button>
+  <div class="lightbox-wrap" id="lightboxWrap">
+    <img id="lightboxImg" src="" alt="Foto ampliada">
+  </div>
+  <div class="lightbox-hint">Toque na imagem pra dar zoom</div>
+</div>
+
+<script>
+/* =========================================================
+   TROQUE AQUI: número de WhatsApp pra contato (com DDI+DDD, só números)
+========================================================= */
+const NUMERO_WHATSAPP = '5511947262533';
+
+const SUPABASE_URL = 'https://ylotsirzixoodlgqcvhz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_y451QDsYsBSSl7mAX1SRJQ_kJg9L6y_';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+/* A loja NÃO lê nem grava nas tabelas direto. Ela só:
+   - lê o catálogo pela view minis_loja (sem custo, sem dados de cliente)
+   - chama as funções do banco: checar_telefone, reservar, minha_garagem
+   Quem confere estoque, PIN e limite de tentativas é o banco. */
+
+let minis = [];
+let busca = '';
+let somenteDisponivel = false;
+const statusTelefone = {}; // miniId -> {cadastrado, tem_pin}
+
+const MSG_ERRO = {
+  telefone_invalido: 'Digite um WhatsApp válido, com DDD.',
+  qtd_invalida: 'Escolha entre 1 e 5 unidades. Pra mais que isso, fale comigo no WhatsApp.',
+  pin_invalido: 'O PIN precisa ter exatamente 4 números.',
+  pin_errado: 'PIN incorreto. Esqueceu? Me chama no WhatsApp que eu reseto.',
+  bloqueado: 'Muitas tentativas erradas de PIN. Espere 15 minutos e tente de novo.',
+  mini_nao_encontrada: 'Essa miniatura não está mais no catálogo.',
+  nome_invalido: 'Digite seu nome (de 2 a 60 letras).',
+  nome_em_uso: 'Já existe outra pessoa com esse nome. Coloque também o sobrenome ou um apelido.',
+  login_invalido: 'WhatsApp ou PIN incorretos, ou você ainda não criou um PIN (reserve algo no catálogo pra criar).'
+};
+
+function fmtBRL(v){ return 'R$ ' + (Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function escapeHtml(str){
+  return String(str??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function normalizar(nome){ return (nome||'').trim().toLowerCase(); }
+function apenasDigitos(s){ return (s||'').replace(/\D/g,''); }
+let toastTimer = null;
+function showToast(msg, ms){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), ms || 3200);
+}
+
+function linkWhats(mensagem){
+  return `https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
+}
+
+async function carregarCatalogo(){
+  const { data, error } = await sb.from('minis_loja').select('*').order('data_chegada', {ascending:true, nullsFirst:false});
+  if(error){ console.error(error); showToast('Erro ao carregar catálogo. Recarregue a página.'); return; }
+  minis = data || [];
+  renderGrid();
+}
+
+function renderGrid(){
+  // não redesenha enquanto alguém está digitando numa reserva (senão apaga o que foi digitado)
+  const ativo = document.activeElement;
+  if(ativo && ativo.closest && ativo.closest('.reserva-box')) return;
+
+  const termo = normalizar(busca);
+  const filtrados = minis.filter(m=>{
+    if(somenteDisponivel && Math.max(0, Number(m.disponivel)||0) <= 0) return false;
+    if(!termo) return true;
+    return normalizar(m.nome).includes(termo) || normalizar(m.numero).includes(termo);
+  });
+
+  const grid = document.getElementById('grid');
+  document.getElementById('linkWhatsRodape').href = linkWhats('Oi! Quero falar sobre uma reserva no catálogo de miniaturas.');
+
+  if(!filtrados.length){
+    grid.innerHTML = `<div class="vazio">${somenteDisponivel ? 'Nada disponível agora com esse filtro/busca.' : 'Nenhuma miniatura encontrada.'}</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtrados.map(m=>{
+    const id = escapeHtml(m.id);
+    const disponivel = Math.max(0, Number(m.disponivel)||0);
+    const esgotado = disponivel <= 0;
+    let statusTag = '';
+    if(esgotado) statusTag = '<span class="tag-status esgotado">Esgotado</span>';
+    else if(m.chegou) statusTag = '<span class="tag-status chegou">✔ Chegou</span>';
+    else statusTag = '<span class="tag-status caminho">A caminho</span>';
+
+    const fotoHtml = m.imagem_url
+      ? `<img src="${escapeHtml(m.imagem_url)}" alt="${escapeHtml(m.nome)}" loading="lazy">`
+      : `<div class="sem-foto">sem foto</div>`;
+
+    return `
+      <div class="card" data-id="${id}">
+        <div class="img-wrap">${fotoHtml}${statusTag}</div>
+        <div class="body">
+          <h3>${escapeHtml(m.nome)}</h3>
+          <div class="meta">
+            <span>${m.numero?escapeHtml(m.numero):''}</span>
+            <span class="valor">${fmtBRL(m.valor)}</span>
+          </div>
+          <div class="disponivel ${disponivel<=2 && !esgotado ? 'pouco':''}">${esgotado ? 'Sem unidades no momento' : disponivel+' disponível(is)'}</div>
+          ${esgotado ? '' : `
+          <div class="reserva-box" data-mini="${id}">
+            <input type="tel" placeholder="WhatsApp com DDD (ex: 11 91234-5678)" class="f-tel" autocomplete="tel">
+            <div class="hint f-telHint" style="display:none;"></div>
+            <input type="text" placeholder="Seu nome" class="f-nome" maxlength="60" autocomplete="name">
+            <div class="linha-dupla">
+              <input type="number" min="1" max="${Math.min(disponivel,5)}" value="1" class="f-qtd" style="flex:1;" title="Quantidade">
+            </div>
+            <input type="password" maxlength="4" inputmode="numeric" placeholder="Crie um PIN de 4 dígitos" class="f-pin" autocomplete="off">
+            <button class="btn f-reservar">Reservar</button>
+          </div>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function boxDe(el){ return el.closest('.reserva-box'); }
+function campos(box){
+  return {
+    tel: box.querySelector('.f-tel'), telHint: box.querySelector('.f-telHint'),
+    nome: box.querySelector('.f-nome'), qtd: box.querySelector('.f-qtd'),
+    pin: box.querySelector('.f-pin'), btn: box.querySelector('.f-reservar')
+  };
+}
+
+// Ao sair do campo de WhatsApp, pergunta ao banco só se esse número já tem cadastro.
+// Se tiver, o nome não é pedido (a reserva vai pra garagem ligada ao número) e o PIN
+// passa a ser "seu PIN" em vez de "crie um PIN".
+document.getElementById('grid').addEventListener('focusout', async (e)=>{
+  if(!e.target.classList || !e.target.classList.contains('f-tel')) return;
+  const box = boxDe(e.target);
+  const f = campos(box);
+  const miniId = box.dataset.mini;
+  const digits = apenasDigitos(f.tel.value);
+  if(digits.length<10){
+    delete statusTelefone[miniId];
+    f.nome.style.display = 'block';
+    f.telHint.style.display = 'none';
+    f.pin.placeholder = 'Crie um PIN de 4 dígitos';
+    return;
+  }
+  const { data, error } = await sb.rpc('checar_telefone', { p_telefone: digits });
+  if(error){ console.error(error); return; }
+  statusTelefone[miniId] = data;
+  if(data && data.cadastrado){
+    f.nome.style.display = 'none';
+    f.telHint.className = 'hint ok f-telHint';
+    f.telHint.textContent = '✔ Número já cadastrado — a reserva vai pra sua garagem.';
+    f.telHint.style.display = 'block';
+    f.pin.placeholder = data.tem_pin ? 'Seu PIN de 4 dígitos' : 'Crie um PIN de 4 dígitos';
+  } else {
+    f.nome.style.display = 'block';
+    f.telHint.style.display = 'none';
+    f.pin.placeholder = 'Crie um PIN de 4 dígitos (vai usar pra ver suas reservas)';
+  }
+});
+
+document.getElementById('grid').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.f-reservar');
+  if(btn) reservar(boxDe(btn));
+});
+
+async function reservar(box){
+  const miniId = box.dataset.mini;
+  const mini = minis.find(m=>m.id===miniId);
+  if(!mini) return;
+  const f = campos(box);
+  const telDigits = apenasDigitos(f.tel.value);
+  const st = statusTelefone[miniId];
+  const jaCadastrado = !!(st && st.cadastrado);
+  const nome = f.nome.value.trim();
+  const qtd = Number(f.qtd.value)||0;
+  const pin = (f.pin.value||'').trim();
+  const disponivel = Math.max(0, Number(mini.disponivel)||0);
+
+  if(telDigits.length<10){ showToast(MSG_ERRO.telefone_invalido); f.tel.focus(); return; }
+  if(!jaCadastrado && nome.length<2){ showToast('Digite seu nome pra reservar'); f.nome.focus(); return; }
+  if(qtd<=0){ showToast('Informe uma quantidade válida'); return; }
+  if(qtd>5){ showToast(MSG_ERRO.qtd_invalida); return; }
+  if(qtd>disponivel){ showToast(`Só há ${disponivel} unidade(s) disponível(is) agora`); return; }
+  if(!/^\d{4}$/.test(pin)){ showToast(MSG_ERRO.pin_invalido); f.pin.focus(); return; }
+
+  const pra = jaCadastrado ? 'a sua garagem' : nome;
+  if(!confirm(`Confirmar reserva de ${qtd}x ${mini.nome} pra ${pra}?\n\nDepois de confirmar, pra cancelar você vai precisar falar comigo no WhatsApp.`)) return;
+
+  const controles = box.querySelectorAll('button, input');
+  controles.forEach(el=>el.disabled = true);
+
+  const { data, error } = await sb.rpc('reservar', {
+    p_mini_id: miniId, p_nome: nome, p_telefone: telDigits, p_qtd: qtd, p_pin: pin
+  });
+
+  if(error || !data || !data.ok){
+    if(error) console.error(error);
+    controles.forEach(el=>el.disabled = false);
+    let msg = (data && MSG_ERRO[data.erro]) || 'Erro ao reservar. Tenta de novo em instantes.';
+    if(data && data.erro==='sem_estoque') msg = `Ops, alguém reservou antes de você. Só restam ${data.disponivel} unidade(s) agora.`;
+    showToast(msg, 4500);
+    if(data && data.erro==='sem_estoque'){ document.activeElement && document.activeElement.blur(); await carregarCatalogo(); }
+    return;
+  }
+
+  const nomeFinal = data.nome;
+  box.innerHTML = `
+    <div class="confirmado-box">
+      ✅ Reservado! <b>${qtd}x ${escapeHtml(mini.nome)}</b> pra <b>${escapeHtml(nomeFinal)}</b>.<br>
+      Combine a retirada/pagamento comigo.<br>
+      <a class="whats-link" href="${escapeHtml(linkWhats('Oi! Acabei de reservar '+qtd+'x '+mini.nome+' no catálogo, meu nome é '+nomeFinal+'.'))}" target="_blank" rel="noopener">📲 Confirmar no WhatsApp</a>
+    </div>
+  `;
+  showToast('Reserva feita com sucesso!');
+  // atualiza o "disponível" dos outros cards sem apagar a confirmação deste
+  const { data: fresh } = await sb.from('minis_loja').select('*').order('data_chegada', {ascending:true, nullsFirst:false});
+  if(fresh) minis = fresh;
+  const card = box.closest('.card');
+  const disp = card && card.querySelector('.disponivel');
+  if(disp) disp.textContent = data.disponivel>0 ? data.disponivel+' disponível(is)' : 'Sem unidades no momento';
+}
+
+document.getElementById('busca').addEventListener('input', (e)=>{ busca = e.target.value; renderGrid(); });
+document.getElementById('filtroDisponivel').addEventListener('change', (e)=>{ somenteDisponivel = e.target.checked; renderGrid(); });
+
+/* =========================================================
+   LIGHTBOX — clicar na foto abre ela ampliada, com zoom
+========================================================= */
+document.getElementById('grid').addEventListener('click', (e)=>{
+  const img = e.target.closest('.img-wrap img');
+  if(!img) return;
+  const lightboxImg = document.getElementById('lightboxImg');
+  lightboxImg.src = img.src;
+  lightboxImg.classList.remove('zoomed');
+  document.getElementById('lightbox').classList.add('show');
+});
+document.getElementById('lightboxImg').addEventListener('click', (e)=>{
+  e.target.classList.toggle('zoomed');
+});
+document.getElementById('lightboxClose').addEventListener('click', ()=>{
+  document.getElementById('lightbox').classList.remove('show');
+});
+document.getElementById('lightbox').addEventListener('click', (e)=>{
+  if(e.target.id==='lightbox') document.getElementById('lightbox').classList.remove('show');
+});
+
+/* =========================================================
+   MINHA GARAGEM — login do cliente (WhatsApp + PIN)
+   O banco confere o PIN e devolve só as reservas dessa pessoa.
+   Nada fica guardado no navegador: o PIN é pedido de novo a cada visita.
+========================================================= */
+let credenciais = null; // {telefone, pin} enquanto a tela estiver aberta
+let dadosGaragem = null;
+
+function mostrarCatalogo(){
+  document.getElementById('viewCatalogo').style.display = 'block';
+  document.getElementById('viewMinhaGaragem').style.display = 'none';
+}
+function mostrarTelaLogin(){
+  document.getElementById('viewCatalogo').style.display = 'none';
+  document.getElementById('viewMinhaGaragem').style.display = 'block';
+  const logado = !!credenciais;
+  document.getElementById('loginBox').style.display = logado ? 'none' : 'block';
+  document.getElementById('minhaGaragemConteudo').style.display = logado ? 'block' : 'none';
+  document.getElementById('loginErro').style.display = 'none';
+}
+
+function sair(){
+  credenciais = null; dadosGaragem = null;
+  document.getElementById('loginPin').value = '';
+  mostrarCatalogo();
+}
+
+document.getElementById('btnAbrirMinhaGaragem').addEventListener('click', mostrarTelaLogin);
+document.getElementById('btnVoltarCatalogoLogin').addEventListener('click', mostrarCatalogo);
+document.getElementById('btnVoltarCatalogoLogado').addEventListener('click', mostrarCatalogo);
+document.getElementById('btnSairMinhaGaragem').addEventListener('click', sair);
+document.getElementById('loginPin').addEventListener('keydown', (e)=>{ if(e.key==='Enter') entrar(); });
+document.getElementById('btnEntrarMinhaGaragem').addEventListener('click', entrar);
+
+async function entrar(){
+  const telDigits = apenasDigitos(document.getElementById('loginTelefone').value);
+  const pin = document.getElementById('loginPin').value.trim();
+  const erroEl = document.getElementById('loginErro');
+  erroEl.style.display = 'none';
+  if(!telDigits || !pin){ showToast('Preencha WhatsApp e PIN'); return; }
+
+  const btn = document.getElementById('btnEntrarMinhaGaragem');
+  btn.disabled = true;
+  const ok = await buscarMinhaGaragem(telDigits, pin);
+  btn.disabled = false;
+  if(!ok) return;
+  document.getElementById('loginBox').style.display = 'none';
+  document.getElementById('minhaGaragemConteudo').style.display = 'block';
+}
+
+async function buscarMinhaGaragem(telefone, pin){
+  const { data, error } = await sb.rpc('minha_garagem', { p_telefone: telefone, p_pin: pin });
+  const erroEl = document.getElementById('loginErro');
+  if(error){ console.error(error); showToast('Erro ao entrar. Tenta de novo.'); return false; }
+  if(!data || !data.ok){
+    erroEl.textContent = MSG_ERRO[data && data.erro] || MSG_ERRO.login_invalido;
+    erroEl.style.display = 'block';
+    credenciais = null;
+    return false;
+  }
+  credenciais = { telefone, pin };
+  dadosGaragem = data;
+  renderMinhaGaragem();
+  return true;
+}
+
+function renderMinhaGaragem(){
+  if(!dadosGaragem) return;
+  document.getElementById('mgNomeCliente').textContent = 'Minha garagem — ' + dadosGaragem.nome;
+  const minhas = dadosGaragem.reservas || [];
+
+  if(!minhas.length){
+    document.getElementById('mgLista').innerHTML = `<div class="vazio">Você ainda não tem nenhuma reserva.</div>`;
+    return;
+  }
+
+  let totalDevido = 0;
+  const linhas = minhas.map(r=>{
+    const nomeItem = r.mini_nome || '(miniatura removida)';
+    const numero = r.mini_numero ? ` (${r.mini_numero})` : '';
+    const ehRifa = r.tipo_origem==='rifa';
+    const valorUnit = r.valor_combinado!==null && r.valor_combinado!==undefined ? Number(r.valor_combinado) : Number(r.mini_valor)||0;
+    const subtotal = ehRifa ? 0 : valorUnit * (Number(r.qtd)||0);
+    const pago = Number(r.valor_pago)||0;
+    const saldo = pago - subtotal;
+    if(saldo<0) totalDevido += Math.abs(saldo);
+    const situacaoPagto = ehRifa ? 'Prêmio de rifa' : (saldo<0 ? 'Falta '+fmtBRL(Math.abs(saldo)) : 'Quitado');
+
+    return `
+      <div class="card" style="flex-direction:row; align-items:center; gap:12px; padding:10px;">
+        ${r.imagem_url?`<img src="${escapeHtml(r.imagem_url)}" style="width:60px; height:60px; border-radius:8px; object-fit:cover; flex:none;" alt="">`:''}
+        <div style="flex:1;">
+          <div style="font-weight:600;">${escapeHtml(nomeItem)}${escapeHtml(numero)} ${ehRifa?'<span style="color:var(--amber); font-size:12px;">🎟️ Rifa</span>':''}</div>
+          <div style="font-size:13px; color:var(--text-dim);">${Number(r.qtd)||0}x — ${fmtBRL(subtotal)} · Pago: ${fmtBRL(pago)}</div>
+          <div style="font-size:13px; ${saldo<0?'color:var(--red);':'color:var(--green);'}">${situacaoPagto} ${r.entregue?' · ✅ Entregue':(r.chegou?' · 📦 Chegou, aguardando retirada':' · ⏳ A caminho')}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const resumoHtml = totalDevido>0
+    ? `<div class="confirmado-box" style="border-color:var(--red); background:rgba(230,80,58,0.1); margin-bottom:14px;">Total a pagar: <b style="color:var(--red);">${fmtBRL(totalDevido)}</b> — <a class="whats-link" style="color:var(--amber);" href="${escapeHtml(linkWhats('Oi! Quero acertar o pagamento das minhas reservas.'))}" target="_blank" rel="noopener">Combinar pagamento</a></div>`
+    : `<div class="confirmado-box" style="margin-bottom:14px;">Tudo quitado por aqui! 🎉</div>`;
+
+  document.getElementById('mgLista').innerHTML = resumoHtml + `<div style="display:flex; flex-direction:column; gap:8px;">${linhas}</div>`;
+}
+
+/* =========================================================
+   ATUALIZAÇÃO — a loja não tem acesso ao "tempo real" das
+   tabelas (de propósito), então atualiza a cada 60 s com a aba
+   aberta e sempre que a pessoa volta pra aba.
+========================================================= */
+function atualizar(){
+  carregarCatalogo();
+  if(credenciais) buscarMinhaGaragem(credenciais.telefone, credenciais.pin);
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible') atualizar();
+});
+setInterval(()=>{ if(document.visibilityState === 'visible') carregarCatalogo(); }, 60000);
+
+carregarCatalogo();
+</script>
+</body>
+</html>
